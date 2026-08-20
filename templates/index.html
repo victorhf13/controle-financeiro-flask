@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Controle Financeiro</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6fb;
+            color: #1f2937;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 40px auto;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 15px;
+        }
+
+        .resumo {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .resumo-card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .resumo-card span {
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .resumo-card strong {
+            font-size: 25px;
+        }
+
+        .receita {
+            color: #16a34a;
+        }
+
+        .despesa {
+            color: #dc2626;
+        }
+
+        .saldo-positivo {
+            color: #16a34a;
+        }
+
+        .saldo-negativo {
+            color: #dc2626;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+            margin-bottom: 30px;
+        }
+
+        .card h2 {
+            margin-bottom: 25px;
+            font-size: 21px;
+            color: #111827;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 18px;
+            align-items: end;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .campo label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+
+        .campo input,
+        .campo select {
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: #ffffff;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .campo input:focus,
+        .campo select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+        }
+
+        .btn {
+            height: 44px;
+            border: none;
+            border-radius: 8px;
+            padding: 0 22px;
+            background: #6366f1;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+        }
+
+        .table-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .table-header h2 {
+            font-size: 21px;
+            color: #111827;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 12px;
+            background: #f9fafb;
+            color: #6b7280;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #fafafa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-receita {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-despesa {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .excluir {
+            color: #dc2626;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .excluir:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 850px) {
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .resumo {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 94%;
+                margin: 20px auto;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+            .card,
+            .table-card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                min-width: 650px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+
+            <h1>
+                💰 Controle Financeiro
+            </h1>
+
+            <p>
+                Gerencie suas receitas e despesas de forma simples.
+            </p>
+
+        </div>
+
+        <div class="resumo">
+
+            <div class="resumo-card">
+
+                <span>
+                    Total de receitas
+                </span>
+
+                <strong class="receita">
+                    R$ {{ "%.2f"|format(total_receitas) }}
+                </strong>
+
+            </div>
+
+            <div class="resumo-card">
+
+                <span>
+                    Total de despesas
+                </span>
+
+                <strong class="despesa">
+                    R$ {{ "%.2f"|format(total_despesas) }}
+                </strong>
+
+            </div>
+
+            <div class="resumo-card">
+
+                <span>
+                    Saldo atual
+                </span>
+
+                <strong class="{% if saldo >= 0 %}saldo-positivo{% else %}saldo-negativo{% endif %}">
+                    R$ {{ "%.2f"|format(saldo) }}
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h2>
+                Nova Transação
+            </h2>
+
+            <form action="/nova-transacao" method="POST">
+
+                <div class="form-grid">
+
+                    <div class="campo">
+
+                        <label for="descricao">
+                            Descrição
+                        </label>
+
+                        <input
+                            type="text"
+                            id="descricao"
+                            name="descricao"
+                            placeholder="Ex: Salário, aluguel..."
+                            required
+                        >
+
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="valor">
+                            Valor
+                        </label>
+
+                        <input
+                            type="number"
+                            id="valor"
+                            name="valor"
+                            step="0.01"
+                            min="0"
+                            placeholder="0,00"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="tipo">
+                            Tipo
+                        </label>
+
+                        <select id="tipo" name="tipo">
+
+                            <option value="receita">
+                                Receita
+                            </option>
+
+                            <option value="despesa">
+                                Despesa
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <button class="btn" type="submit">
+                        + Adicionar
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="table-card">
+
+            <div class="table-header">
+
+                <h2>
+                    📋 Transações
+                </h2>
+
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                            <th>Tipo</th>
+                            <th>Data</th>
+                            <th>Ações</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for t in transacoes %}
+
+                        <tr>
+
+                            <td>
+                                {{ t.descricao }}
+                            </td>
+
+                            <td>
+
+                                {% if t.tipo == "receita" %}
+
+                                    <span class="receita">
+                                        + R$ {{ "%.2f"|format(t.valor) }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="despesa">
+                                        - R$ {{ "%.2f"|format(t.valor) }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if t.tipo == "receita" %}
+
+                                    <span class="badge badge-receita">
+                                        Receita
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge badge-despesa">
+                                        Despesa
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ t.data.strftime('%d/%m/%Y') }}
+                            </td>
+
+                            <td>
+
+                                <a
+                                    class="excluir"
+                                    href="{{ url_for('excluir', id=t.id) }}"
+                                    onclick="return confirm('Tem certeza que deseja excluir esta transação?');"
+                                >
+                                    Excluir
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
+```
